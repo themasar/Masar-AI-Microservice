@@ -1,0 +1,21 @@
+{
+  "rest-api-fundamentals": {
+    "name": "Backend: REST API fundamentals",
+    "skills": [
+      { "id": 101, "name": "HTTP methods and status codes" },
+      { "id": 102, "name": "REST resource design and URL naming" },
+      { "id": 103, "name": "request validation and error handling" },
+      { "id": 104, "name": "connecting an API to a relational database" },
+      { "id": 105, "name": "authentication with JSON Web Tokens" },
+      { "id": 106, "name": "pagination, filtering and sorting" },
+      { "id": 107, "name": "testing API endpoints" }
+    ]
+  },
+  "http-basics": {
+    "name": "HTTP basics",
+    "skills": [
+      { "id": 1, "name": "request methods" },
+      { "id": 2, "name": "status codes" }
+    ]
+  }
+}
