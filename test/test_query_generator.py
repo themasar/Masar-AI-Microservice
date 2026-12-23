@@ -10,7 +10,7 @@ Example output:
 import asyncio
 
 import pytest
-
+from core.schema import LearningStyleResult
 from core.roadmap_schema import QueryPlan, Skill, SkillQueries, Stage
 from services.query_generator import IncompleteQueryPlanError, generate_queries
 
@@ -60,7 +60,11 @@ def test_complete_plan_is_returned():
     Parameters: none. Output: None.
     Example input: fake IDs "2", "1". Example output: the test passes.
     """
-    query_plan = asyncio.run(generate_queries(STAGE, {}, build_fake_model("2", "1")))
+    query_plan = asyncio.run(
+        generate_queries(
+            STAGE, LearningStyleResult.model_construct(), build_fake_model("2", "1")
+        )
+    )
     assert len(query_plan.items) == 2
 
 
@@ -72,4 +76,10 @@ def test_wrong_skill_ids_are_rejected(skill_ids):
     Example input: ("1", "9"). Example output: IncompleteQueryPlanError is raised.
     """
     with pytest.raises(IncompleteQueryPlanError):
-        asyncio.run(generate_queries(STAGE, {}, build_fake_model(*skill_ids)))
+        asyncio.run(
+            generate_queries(
+                STAGE,
+                LearningStyleResult.model_construct(),
+                build_fake_model(*skill_ids),
+            )
+        )

@@ -159,17 +159,19 @@ class TestOutputSchema:
         with pytest.raises(ValidationError):
             LearningStyleResult.model_validate(valid_result)
 
-    def test_unknown_top_level_field_is_rejected(self, valid_result):
+    def test_unknown_top_level_field_is_ignored(self, valid_result):
         valid_result["unexpected_field"] = "something"
 
-        with pytest.raises(ValidationError):
-            LearningStyleResult.model_validate(valid_result)
+        result = LearningStyleResult.model_validate(valid_result)
 
-    def test_unknown_preference_field_is_rejected(self, valid_result):
+        assert "unexpected_field" not in result.model_dump()
+
+    def test_unknown_preference_field_is_ignored(self, valid_result):
         valid_result["preferences"]["unexpected_field"] = "something"
 
-        with pytest.raises(ValidationError):
-            LearningStyleResult.model_validate(valid_result)
+        result = LearningStyleResult.model_validate(valid_result)
+
+        assert "unexpected_field" not in result.preferences.model_dump()
 
     def test_missing_description_is_rejected(self, valid_result):
         valid_result.pop("description")
