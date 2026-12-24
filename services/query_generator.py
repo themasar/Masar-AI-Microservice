@@ -1,7 +1,6 @@
 from collections.abc import Awaitable, Callable
 
-
-from core.roadmap_schema import NamedQueryPlan, NamedSkillQueries, QueryPlan, Stage
+from core.roadmap_schema import QueryPlan, Stage
 from core.schema import LearningStyleResult
 from llm.prompts.query_generation import (
     QUERY_GENERATION_SYSTEM_PROMPT,
@@ -12,34 +11,20 @@ StructuredGenerator = Callable[[str, str, type[QueryPlan]], Awaitable[QueryPlan]
 
 
 class IncompleteQueryPlanError(Exception):
-    """The model's plan does not cover each skill of the stage exactly once."""
+    pass
 
 
 async def generate_queries(
     stage: Stage,
     preferences: LearningStyleResult,
     generate_structured: StructuredGenerator,
-) -> NamedQueryPlan:
+) -> QueryPlan:
     user_prompt = _build_user_prompt(stage, preferences)
     query_plan = await generate_structured(
         QUERY_GENERATION_SYSTEM_PROMPT, user_prompt, QueryPlan
     )
     _verify_skill_coverage(stage, query_plan)
-    return _attach_skill_names(stage, query_plan)
-
-
-def _attach_skill_names(stage: Stage, query_plan: QueryPlan) -> NamedQueryPlan:
-    queries_by_skill_id = {item.skill_id: item.queries for item in query_plan.items}
-    return NamedQueryPlan(
-        items=[
-            NamedSkillQueries(
-                skill_id=skill.skill_id,
-                skill_name=skill.name,
-                queries=queries_by_skill_id[skill.skill_id],
-            )
-            for skill in stage.skills
-        ]
-    )
+    return _align_with_stage(stage, query_plan)
 
 
 def _build_user_prompt(stage: Stage, preferences: LearningStyleResult) -> str:
@@ -56,3 +41,13 @@ def _verify_skill_coverage(stage: Stage, query_plan: QueryPlan) -> None:
         raise IncompleteQueryPlanError(
             f"Expected skill IDs {expected_skill_ids}, received {returned_skill_ids}"
         )
+
+
+def _align_with_stage(stage: Stage, query_plan: QueryPlan) -> QueryPlan:
+    planned_skills = {item.skill_id: item for item in query_plan.items}
+    return QueryPlan(
+        items=[
+            planned_skills[skill.skill_id].model_copy(update={"skill_name": skill.name})
+            for skill in stage.skills
+        ]
+    )

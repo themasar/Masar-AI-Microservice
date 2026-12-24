@@ -1,15 +1,14 @@
 import logging
 from time import perf_counter
-from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict
 
-from core.roadmap_schema import NamedQueryPlan
+from core.roadmap_schema import QueryPlan
+from core.schema import LearningStyleResult
 from llm.gateway import GatewayError, generate_structured_response
 from services.query_generator import IncompleteQueryPlanError, generate_queries
 from sources.stage_source import StageNotFoundError, get_stage
-from core.schema import LearningStyleResult
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +27,7 @@ class QueryRequest(BaseModel):
 
 @router.post(
     "/",
-    response_model=NamedQueryPlan,
+    response_model=QueryPlan,
     responses={
         404: {"description": "No stage exists with the given ID"},
         502: {"description": "The language model failed or returned unusable output"},
@@ -37,7 +36,7 @@ class QueryRequest(BaseModel):
 async def generate_queries_endpoint(
     request: QueryRequest,
     response: Response,
-) -> NamedQueryPlan:
+) -> QueryPlan:
     try:
         stage = get_stage(request.stage_id)
     except StageNotFoundError as missing_stage_error:
