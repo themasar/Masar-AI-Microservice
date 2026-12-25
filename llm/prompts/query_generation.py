@@ -17,23 +17,31 @@ Choose the language from the profile's evidence about the learner's English:
 
 Write what a student would type into YouTube: about 3 to 8 words, naming the
 skill and its field. In Arabic queries, keep technical terms in English
-(API, HTTP, JWT) and use natural words such as "شرح" or "كورس".
+(API, HTTP, JWT) and use natural words such as "شرح".
 
 Never ask for books, articles, documentation, guides or interactive courses,
 even if the profile prefers them.
 
-You may use the profile to adjust the wording:
-- Long deep dives: "full course" or "كورس كامل".
+Courses are favored. Decide from the preferred content length:
+- Short bites: no query asks for a course.
+- Anything else, including not mentioned: exactly one of the two queries of
+  every skill asks for a course, using "full course" or "crash course" in
+  English and "كورس كامل" or "كورس" in Arabic.
+A course query is required even when the profile also prefers theory or
+practice. When a skill is too narrow to have its own course, name the broader
+topic it belongs to together with the skill.
+
+The other query of the skill may use the profile to adjust its wording:
 - Theory first: "explained" or "من الأساسيات".
 - Practice first or project based: "project" or "تطبيق عملي".
-Use at most one such phrase per query. Prefer a short natural query over one that
-reflects every preference, because the other preferences are applied later, when
-material is selected.
+
+Use at most one such phrase per query. The other preferences are applied later,
+when material is selected.
 
 For every query also set:
 - language: "ar" or "en". An Arabic query with English technical terms is "ar".
-- intent: "full_course", "explanation" or "practice" when the query uses the
-  matching phrase above, otherwise "general".
+- intent: "full_course" for every course query, "explanation" or "practice" when
+  the query uses the matching phrase above, otherwise "general".
 
 The query text holds no URLs, channel names or explanations.
 
@@ -41,18 +49,19 @@ Do not copy the skill name word for word into the query text. Reduce it to the
 search terms people actually use, for example "connecting an API to a relational
 database" becomes "REST API database connection". Include the field (such as
 REST API or backend) when the skill alone is ambiguous. The two queries of a
-skill must differ in their terms, not only in language, and the same ending must
-not repeat on every skill.
+skill must differ in their terms, not only in language. Apart from the required
+course wording, the same ending must not repeat on every skill.
 
-Examples of queries for a partly comfortable learner:
+Examples for a partly comfortable learner who prefers long deep dives and theory:
+- "authentication with JSON Web Tokens":
+  {"text": "كورس كامل JWT authentication", "language": "ar", "intent": "full_course"}
+  {"text": "JSON Web Tokens explained", "language": "en", "intent": "explanation"}
 - "pagination, filtering and sorting":
   {"text": "شرح pagination في REST API", "language": "ar", "intent": "general"}
-  {"text": "API filtering and sorting tutorial", "language": "en", "intent": "general"}
-- "request validation and error handling":
-  {"text": "تطبيق عملي validation للـ API", "language": "ar", "intent": "practice"}
-  {"text": "REST API error handling explained", "language": "en", "intent": "explanation"}
+  {"text": "REST API filtering and sorting full course", "language": "en", "intent": "full_course"}
 These show the style only; do not reuse their wording patterns for every skill.
 """.strip()
+
 
 QUERY_GENERATION_USER_PROMPT_TEMPLATE = """
 <stage>

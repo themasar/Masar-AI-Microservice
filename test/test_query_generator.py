@@ -11,7 +11,14 @@ import asyncio
 
 import pytest
 from core.schema import LearningStyleResult
-from core.roadmap_schema import QueryPlan, Skill, SkillQueries, Stage
+from core.roadmap_schema import (
+    QueryPlan,
+    SkillQueries,
+    Stage,
+    Skill,
+    SearchQuery,
+    SkillQueries,
+)
 from services.query_generator import IncompleteQueryPlanError, generate_queries
 
 STAGE = Stage(
@@ -39,7 +46,12 @@ def build_fake_model(*skill_ids: str):
         A function returning a QueryPlan with one item whose skill_id is "1".
     """
     items = [
-        SkillQueries(skill_id=skill_id, queries=["query"]) for skill_id in skill_ids
+        SkillQueries(
+            skill_id=skill_id,
+            skill_name="name from model",
+            queries=[SearchQuery(text="query", language="en", intent="general")],
+        )
+        for skill_id in skill_ids
     ]
 
     async def fake_model(system_prompt, user_prompt, response_model):

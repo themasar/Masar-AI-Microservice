@@ -9,7 +9,7 @@ Example output:
 
 from fastapi import FastAPI
 
-from api.routes import assessment, queries, questions
+from api.routes import assessment, queries, questions, materials
 
 app = FastAPI(
     title="Learning Style Assessment API",
@@ -20,6 +20,7 @@ app = FastAPI(
 app.include_router(questions.router)
 app.include_router(assessment.router)
 app.include_router(queries.router)
+app.include_router(materials.router)
 
 
 @app.get("/")
