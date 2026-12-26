@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections import Counter
 from datetime import timedelta
 from typing import Protocol
@@ -20,6 +21,8 @@ MAXIMUM_DESCRIPTION_LENGTH = 300
 MAXIMUM_PLAYLIST_TAGS = 10
 USABLE_LANGUAGES = ("ar", "en", None)
 UNUSABLE_PLAYLIST_SHARE = 0.2
+
+logger = logging.getLogger(__name__)
 
 
 class MaterialSource(Protocol):
@@ -87,6 +90,7 @@ async def _find_cached_or_search(
 ) -> list[SearchResult]:
     cached_results = await cache.find(key)
     if cached_results is not None:
+        logger.info("Used cache: %s", _describe(key))
         return cached_results
 
     searches = [source.search(query.text, query.language) for query in queries]
@@ -96,8 +100,16 @@ async def _find_cached_or_search(
         if _wants_playlist_search(query)
     ]
     results = _merge_without_duplicates(await asyncio.gather(*searches))
+    logger.info("Searched YouTube: %s", _describe(key))
     await cache.save(key, results)
     return results
+
+
+def _describe(key: CacheKey) -> str:
+    return (
+        f"skill={key.skill_id} language={key.language} "
+        f"playlists={key.includes_playlist_search}"
+    )
 
 
 def _to_cache_key(

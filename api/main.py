@@ -1,20 +1,21 @@
-"""Entry point of the FastAPI application, registering every route module.
-
-Example input:
-    GET /
-
-Example output:
-    {"message": "Learning Style Assessment API"}
-"""
-
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
+from observability.logging_setup import configure_logging
 from api.routes import assessment, queries, questions, materials
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    configure_logging()
+    yield
+
 
 app = FastAPI(
     title="Learning Style Assessment API",
     description="An API for assessing learning preferences and styles.",
     version="2.0.0",
+    lifespan=lifespan,
 )
 
 app.include_router(questions.router)

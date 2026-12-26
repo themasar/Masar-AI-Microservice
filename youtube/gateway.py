@@ -1,4 +1,5 @@
 import asyncio
+import re
 from itertools import batched
 from typing import Any
 import logging
@@ -16,6 +17,7 @@ SEARCH_RESULTS_PER_QUERY = 5
 MAXIMUM_ITEMS_PER_PAGE = 50
 UNAVAILABLE_PLAYLIST_REASONS = {"playlistNotFound", "playlistItemsNotAccessible"}
 
+API_KEY_PARAMETER = re.compile(r"([?&]key=)[^&\s\"]+")
 logger = logging.getLogger(__name__)
 
 
@@ -114,9 +116,10 @@ class YouTubeGateway:
 
 
 def _to_gateway_error(request_error: Exception) -> YouTubeGatewayError:
+    message = API_KEY_PARAMETER.sub(r"\1REDACTED", str(request_error))
     if _is_unavailable_playlist(request_error):
-        return PlaylistUnavailableError(str(request_error))
-    return YouTubeGatewayError(str(request_error))
+        return PlaylistUnavailableError(message)
+    return YouTubeGatewayError(message)
 
 
 def _is_unavailable_playlist(request_error: Exception) -> bool:
