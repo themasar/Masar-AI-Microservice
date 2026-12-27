@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from google.genai import errors
 
 from api.main import app
-from core.styles import LearningStyle
+from core.learner_vocabulary import LearningStyle
 from llm.prompts.learning_style_assessment import LEARNING_STYLE_SYSTEM_INSTRUCTION
 from services.learning_style_assessor import get_question_bank
 

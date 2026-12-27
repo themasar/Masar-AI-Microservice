@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from core.question_bank import Answers, check_answers
-from core.schema import LearningStyleResult
+from core.learner_schema import LearningStyleResult
 from llm.gateway import GatewayError
 from services.learning_style_assessor import assess_learning_style, get_question_bank
 

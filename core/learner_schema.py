@@ -6,7 +6,7 @@ through the response schema, so each one defines every allowed value.
 
 from pydantic import BaseModel, Field, field_validator
 
-from core.styles import (
+from core.learner_vocabulary import (
     STYLE_DESCRIPTIONS,
     CheckpointStyle,
     ContentFormat,

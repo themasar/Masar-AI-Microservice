@@ -10,7 +10,7 @@ Example output:
 import asyncio
 
 import pytest
-from core.schema import LearningStyleResult
+from core.learner_schema import LearningStyleResult
 from core.roadmap_schema import (
     QueryPlan,
     SkillQueries,

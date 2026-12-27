@@ -7,7 +7,7 @@ from core.question_bank import (
     load_question_bank,
     render_answers_for_llm,
 )
-from core.schema import LearningStyleResult
+from core.learner_schema import LearningStyleResult
 from core.validator import validate_output
 from llm.gateway import GatewayError, generate_structured_response
 from llm.prompts.learning_style_assessment import (

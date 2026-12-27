@@ -1,7 +1,7 @@
 from collections.abc import Awaitable, Callable
 
 from core.roadmap_schema import QueryPlan, Stage
-from core.schema import LearningStyleResult
+from core.learner_schema import LearningStyleResult
 from llm.prompts.query_generation import (
     QUERY_GENERATION_SYSTEM_PROMPT,
     QUERY_GENERATION_USER_PROMPT_TEMPLATE,

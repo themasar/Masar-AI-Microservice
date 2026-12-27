@@ -18,8 +18,8 @@ from core.question_bank import (
     load_question_bank,
     render_answers_for_llm,
 )
-from core.schema import LearningPreferences, LearningStyleResult
-from core.styles import (
+from core.learner_schema import LearningPreferences, LearningStyleResult
+from core.learner_vocabulary import (
     STYLE_DESCRIPTIONS,
     CheckpointStyle,
     ContentFormat,

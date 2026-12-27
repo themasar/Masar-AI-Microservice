@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict
 
 from core.roadmap_schema import QueryPlan
-from core.schema import LearningStyleResult
+from core.learner_schema import LearningStyleResult
 from llm.gateway import GatewayError, generate_structured_response
 from services.query_generator import IncompleteQueryPlanError, generate_queries
 from sources.stage_source import StageNotFoundError, get_stage

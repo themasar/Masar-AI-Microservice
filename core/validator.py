@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
-from core.schema import LearningStyleResult
+from core.learner_schema import LearningStyleResult
 
 
 @dataclass
