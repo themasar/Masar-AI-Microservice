@@ -6,6 +6,9 @@ from observability.logging_setup import configure_logging
 from api.routes import assessment, queries, questions, materials
 
 
+FRONTEND_ORIGINS = ["http://localhost:3000", "https://masar-sage.vercel.app"]
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     configure_logging()
@@ -19,7 +22,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-FRONTEND_ORIGINS = ["http://localhost:3000"]
 
 app.add_middleware(
     CORSMiddleware,
