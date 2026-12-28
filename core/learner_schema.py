@@ -7,6 +7,7 @@ through the response schema, so each one defines every allowed value.
 from pydantic import BaseModel, Field, field_validator
 
 from core.learner_vocabulary import (
+    STYLE_ARABIC_NAMES,
     STYLE_DESCRIPTIONS,
     CheckpointStyle,
     ContentFormat,
@@ -124,4 +125,30 @@ class LearningStyleResult(BaseModel):
             "roadmap generator, grounded only in the answers, covering how the traits "
             "combine and anything the keys cannot express."
         ),
+    )
+
+
+class LearningStyleAssessment(LearningStyleResult):
+    arabic_description: str = Field(
+        min_length=150,
+        max_length=800,
+        description=(
+            "three to five sentences in Egyptian Arabic dialect, never Modern "
+            "Standard Arabic, addressed directly to the learner, explaining how "
+            "they learn best. Grounded only in the answers."
+        ),
+    )
+
+
+class UserResponse(BaseModel):
+    primary_style: str
+    secondary_style: str
+    description: str
+
+
+def build_user_response(assessment: LearningStyleAssessment) -> UserResponse:
+    return UserResponse(
+        primary_style=STYLE_ARABIC_NAMES[assessment.primary_style],
+        secondary_style=STYLE_ARABIC_NAMES[assessment.secondary_style],
+        description=assessment.arabic_description,
     )

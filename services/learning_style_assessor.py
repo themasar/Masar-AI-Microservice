@@ -7,7 +7,7 @@ from core.question_bank import (
     load_question_bank,
     render_answers_for_llm,
 )
-from core.learner_schema import LearningStyleResult
+from core.learner_schema import LearningStyleAssessment
 from core.validator import validate_output
 from llm.gateway import GatewayError, generate_structured_response
 from llm.prompts.learning_style_assessment import (
@@ -31,7 +31,7 @@ def get_question_bank() -> QuestionBank:
 async def assess_learning_style(
     answers: Answers,
     question_bank: QuestionBank | None = None,
-) -> LearningStyleResult:
+) -> LearningStyleAssessment:
     active_question_bank = (
         question_bank if question_bank is not None else get_question_bank()
     )
@@ -45,7 +45,7 @@ async def assess_learning_style(
         learning_style_result = await generate_structured_response(
             system_instruction=LEARNING_STYLE_SYSTEM_INSTRUCTION,
             user_prompt=user_prompt,
-            response_model=LearningStyleResult,
+            response_model=LearningStyleAssessment,
         )
 
         validation_report = validate_output(

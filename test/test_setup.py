@@ -18,7 +18,12 @@ from core.question_bank import (
     load_question_bank,
     render_answers_for_llm,
 )
-from core.learner_schema import LearningPreferences, LearningStyleResult
+from core.learner_schema import (
+    LearningPreferences,
+    LearningStyleAssessment,
+    LearningStyleResult,
+    build_user_response,
+)
 from core.learner_vocabulary import (
     STYLE_DESCRIPTIONS,
     CheckpointStyle,
@@ -30,12 +35,19 @@ from core.learner_vocabulary import (
     ProjectScale,
     StuckBehavior,
     TheoryPracticeOrder,
+    STYLE_ARABIC_NAMES,
 )
 from core.validator import validate_output
 
 QUESTION_BANK_PATH = ROOT / "data" / "learning_preferences_questions_ar_eg.json"
 EXPECTED_QUESTION_COUNT = 15
 
+VALID_ARABIC_DESCRIPTION = (
+    "إنت بتفهم أحسن لما تقرا الفكرة على مهلك وتعرف السبب اللي وراها الأول. "
+    "باين من اختياراتك إنك بترتاح لما الشرح يكون مكتوب قدامك بالتفصيل، "
+    "فتربط أجزاءه ببعض وتكون صورة كاملة. "
+    "عشان كده التطبيق عندك بييجي بعد الفهم، مش قبله."
+)
 EXPECTED_PREFERENCE_KEYS = {
     "english_comfort",
     "preferred_formats",
@@ -101,6 +113,7 @@ def valid_result():
             "Learns by experimenting with working examples, prefers medium-length "
             "videos followed by interactive practice, and works mostly alone."
         ),
+        "arabic_description": VALID_ARABIC_DESCRIPTION,
     }
 
 
@@ -435,3 +448,40 @@ class TestOutputValidator:
 
         assert not report.is_valid
         assert report.schema_errors
+
+
+class TestArabicDescription:
+    def test_missing_arabic_description_is_a_schema_error(self, valid_result):
+        valid_result.pop("arabic_description")
+
+        report = validate_output(valid_result)
+
+        assert any("arabic_description" in error for error in report.schema_errors)
+
+    @pytest.mark.parametrize("arabic_description", ["قصير", "ا" * 901])
+    def test_wrong_length_is_a_schema_error(self, valid_result, arabic_description):
+        valid_result["arabic_description"] = arabic_description
+
+        report = validate_output(valid_result)
+
+        assert any("arabic_description" in error for error in report.schema_errors)
+
+    def test_blank_arabic_description_is_a_rule_error(self, valid_result):
+        valid_result["arabic_description"] = " " * 200
+
+        report = validate_output(valid_result)
+
+        assert "arabic_description must not be blank" in report.rule_errors
+
+
+class TestUserResponse:
+    def test_user_response_is_fully_arabic(self, valid_result):
+        assessment = LearningStyleAssessment.model_validate(valid_result)
+
+        user_response = build_user_response(assessment)
+
+        assert user_response.model_dump() == {
+            "primary_style": STYLE_ARABIC_NAMES[LearningStyle.HANDS_ON],
+            "secondary_style": STYLE_ARABIC_NAMES[LearningStyle.CONCEPTUAL],
+            "description": VALID_ARABIC_DESCRIPTION,
+        }

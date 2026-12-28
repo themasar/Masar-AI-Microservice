@@ -16,13 +16,14 @@ from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
 from core.learner_schema import LearningStyleResult
+from core.learner_schema import LearningStyleAssessment
 
 
 @dataclass
 class ValidationReport:
     """Outcome of validating one raw output dictionary."""
 
-    result: LearningStyleResult | None = None
+    result: LearningStyleAssessment | None = None
     schema_errors: list[str] = field(default_factory=list)
     rule_errors: list[str] = field(default_factory=list)
 
@@ -51,7 +52,7 @@ def validate_output(raw: dict) -> ValidationReport:
     report = ValidationReport()
 
     try:
-        parsed = LearningStyleResult.model_validate(raw)
+        parsed = LearningStyleAssessment.model_validate(raw)
     except ValidationError as validation_error:
         report.schema_errors = [
             format_schema_error(error) for error in validation_error.errors()
@@ -65,5 +66,8 @@ def validate_output(raw: dict) -> ValidationReport:
 
     if not parsed.description.strip():
         report.rule_errors.append("description must not be blank")
+
+    if not parsed.arabic_description.strip():
+        report.rule_errors.append("arabic_description must not be blank")
 
     return report

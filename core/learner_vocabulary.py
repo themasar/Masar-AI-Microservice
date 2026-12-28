@@ -37,6 +37,15 @@ class LearningStyle(str, Enum):
     SOCIAL = "Social Learning"
 
 
+STYLE_ARABIC_NAMES: dict[LearningStyle, str] = {
+    LearningStyle.VISUAL: "التعلم بالصور والفيديو",
+    LearningStyle.AUDITORY: "التعلم بالسمع والشرح",
+    LearningStyle.READING: "التعلم بالقراية والكتابة",
+    LearningStyle.HANDS_ON: "التعلم بالتجربة",
+    LearningStyle.PRACTICAL: "التعلم بالتطبيق على الواقع",
+    LearningStyle.CONCEPTUAL: "التعلم بالفهم قبل التطبيق",
+    LearningStyle.SOCIAL: "التعلم بالمناقشة مع الناس",
+}
 EnglishComfort = Literal["basic", "intermediate", "advanced"]
 
 ContentFormat = Literal[

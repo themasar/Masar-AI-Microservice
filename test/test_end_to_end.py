@@ -6,13 +6,19 @@ from fastapi.testclient import TestClient
 from google.genai import errors
 
 from api.main import app
-from core.learner_vocabulary import LearningStyle
+from core.learner_vocabulary import LearningStyle, STYLE_ARABIC_NAMES
 from llm.prompts.learning_style_assessment import LEARNING_STYLE_SYSTEM_INSTRUCTION
 from services.learning_style_assessor import get_question_bank
 
 TEST_MODEL_NAME = "fake-model-for-tests"
 ASSESSMENT_URL = "/assessment/"
 QUESTIONS_URL = "/questions/"
+ARABIC_DESCRIPTION = (
+    "إنت بتفهم أحسن لما تقرا الفكرة على مهلك وتعرف السبب اللي وراها الأول. "
+    "باين من اختياراتك إنك بترتاح لما الشرح يكون مكتوب قدامك بالتفصيل، "
+    "فتربط أجزاءه ببعض وتكون صورة كاملة. "
+    "عشان كده التطبيق عندك بييجي بعد الفهم، مش قبله."
+)
 
 
 class FakeGeminiClient:
@@ -51,6 +57,7 @@ def build_result_data(
             "stuck_behavior": "keep_experimenting",
         },
         "description": "Builds first and reads later, and uses video mainly to get unstuck instead of as a main source.",
+        "arabic_description": ARABIC_DESCRIPTION,
     }
 
 
@@ -105,9 +112,14 @@ def test_valid_answers_return_the_assessment(client, install_fake_gemini):
 
     assert response.status_code == 200
     body = response.json()
-    assert body["primary_style"] == LearningStyle.HANDS_ON.value
-    assert body["secondary_style"] == LearningStyle.VISUAL.value
-    assert body["preferences"]["checkpoint_style"] == "build_a_project"
+    assert body["agent"]["primary_style"] == LearningStyle.HANDS_ON.value
+    assert body["agent"]["preferences"]["checkpoint_style"] == "build_a_project"
+    assert "arabic_description" not in body["agent"]
+    assert body["user"] == {
+        "primary_style": STYLE_ARABIC_NAMES[LearningStyle.HANDS_ON],
+        "secondary_style": STYLE_ARABIC_NAMES[LearningStyle.VISUAL],
+        "description": ARABIC_DESCRIPTION,
+    }
     assert len(fake_gemini.received_calls) == 1
 
 
@@ -215,7 +227,10 @@ def test_identical_styles_trigger_a_second_assessment_attempt(
     response = client.post(ASSESSMENT_URL, json={"answers": build_valid_answers()})
 
     assert response.status_code == 200
-    assert response.json()["primary_style"] != response.json()["secondary_style"]
+
+    agent_response = response.json()["agent"]
+    assert agent_response["primary_style"] != agent_response["secondary_style"]
+
     assert len(fake_gemini.received_calls) == 2
 
 

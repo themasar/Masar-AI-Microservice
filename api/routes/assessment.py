@@ -3,8 +3,13 @@ import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict
 
+from core.learner_schema import (
+    LearningStyleAssessment,
+    LearningStyleResult,
+    UserResponse,
+    build_user_response,
+)
 from core.question_bank import Answers, check_answers
-from core.learner_schema import LearningStyleResult
 from llm.gateway import GatewayError
 from services.learning_style_assessor import assess_learning_style, get_question_bank
 
@@ -22,9 +27,23 @@ class AssessmentRequest(BaseModel):
     answers: Answers
 
 
+class AssessmentResponse(BaseModel):
+    agent: LearningStyleResult
+    user: UserResponse
+
+
+def build_assessment_response(
+    assessment: LearningStyleAssessment,
+) -> AssessmentResponse:
+    return AssessmentResponse(
+        agent=LearningStyleResult.model_validate(assessment.model_dump()),
+        user=build_user_response(assessment),
+    )
+
+
 @router.post(
     "/",
-    response_model=LearningStyleResult,
+    response_model=AssessmentResponse,
     responses={
         422: {"description": "The answers do not match the question bank"},
         502: {"description": "The language model failed or returned unusable output"},
@@ -32,7 +51,7 @@ class AssessmentRequest(BaseModel):
 )
 async def assess_learning_style_endpoint(
     request: AssessmentRequest,
-) -> LearningStyleResult:
+) -> AssessmentResponse:
     question_bank = get_question_bank()
 
     try:
@@ -43,10 +62,12 @@ async def assess_learning_style_endpoint(
         ) from invalid_answers_error
 
     try:
-        return await assess_learning_style(request.answers, question_bank)
+        assessment = await assess_learning_style(request.answers, question_bank)
     except GatewayError as gateway_error:
         logger.error("Learning style assessment failed: %s", gateway_error)
         raise HTTPException(
             status_code=502,
             detail="The learning style assessment could not be completed. Please try again.",
         ) from gateway_error
+
+    return build_assessment_response(assessment)
