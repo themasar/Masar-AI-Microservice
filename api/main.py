@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from observability.logging_setup import configure_logging
@@ -16,6 +17,15 @@ app = FastAPI(
     description="An API for assessing learning preferences and styles.",
     version="2.0.0",
     lifespan=lifespan,
+)
+
+FRONTEND_ORIGINS = ["http://localhost:3000"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=FRONTEND_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(questions.router)
