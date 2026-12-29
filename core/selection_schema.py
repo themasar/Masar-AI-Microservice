@@ -2,9 +2,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from core.material_schema import MaterialKind, SkillMaterials
-from core.roadmap_schema import NonEmptyText
 from core.learner_schema import LearningStyleResult
+from core.material_schema import MaterialKind, SkillMaterials
+from core.roadmap_schema import NonEmptyText, QueryPlan
 
 SelectionRelation = Literal["complement", "backup"]
 
@@ -24,10 +24,26 @@ class SelectionPrompt(BaseModel):
     skills: list[SkillToSelect]
 
 
-class MaterialChoice(BaseModel):
+class PersonalMaterialsRequest(BaseModel):
+    stage_id: NonEmptyText
+    query_plan: QueryPlan
+    learner: LearningStyleResult
+
+
+class VideoChoice(BaseModel):
+    youtube_id: str
+    covered_topics: list[str]
+
+
+class MaterialSummary(BaseModel):
     youtube_id: str
     description: str
     covered_topics: list[str]
+    note: str | None
+
+
+class MaterialChoice(MaterialSummary):
+    videos_to_watch: list[VideoChoice]
 
 
 class SkillChoice(BaseModel):
@@ -41,10 +57,17 @@ class SelectionChoices(BaseModel):
     skills: list[SkillChoice]
 
 
-class SelectedMaterial(MaterialChoice):
+class SelectedVideo(VideoChoice):
+    title: str
+    url: str
+    duration_seconds: int
+
+
+class SelectedMaterial(MaterialSummary):
     kind: MaterialKind
     title: str
     url: str
+    videos_to_watch: list[SelectedVideo]
 
 
 class PersonalSkillMaterials(BaseModel):

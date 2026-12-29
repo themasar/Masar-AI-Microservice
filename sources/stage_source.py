@@ -13,14 +13,21 @@ class StageNotFoundError(Exception):
 
 
 def get_stage(stage_id: str) -> Stage:
-    raw_stages = _read_raw_stages()
+    return _convert_to_stage(_find_raw_stage(stage_id))
+
+
+def get_subtopics_by_skill_id(stage_id: str) -> dict[str, list[str]]:
+    return {
+        str(raw_skill["id"]): raw_skill.get("subtopics", [])
+        for raw_skill in _find_raw_stage(stage_id)["skills"]
+    }
+
+
+def _find_raw_stage(stage_id: str) -> dict:
+    raw_stages = json.loads(SAMPLE_STAGES_PATH.read_text(encoding="utf-8"))
     if stage_id not in raw_stages:
         raise StageNotFoundError(f"No stage exists with id '{stage_id}'")
-    return _convert_to_stage(raw_stages[stage_id])
-
-
-def _read_raw_stages() -> dict:
-    return json.loads(SAMPLE_STAGES_PATH.read_text(encoding="utf-8"))
+    return raw_stages[stage_id]
 
 
 def _convert_to_stage(raw_stage: dict) -> Stage:

@@ -6,7 +6,11 @@ from observability.logging_setup import configure_logging
 from api.routes import assessment, queries, questions, materials
 
 
-FRONTEND_ORIGINS = ["http://localhost:3000", "https://masar-sage.vercel.app"]
+FRONTEND_ORIGINS = [
+    "http://localhost:3000",
+    "https://masar-sage.vercel.app",
+    "https://masaregy.vercel.app/",
+]
 
 
 @asynccontextmanager

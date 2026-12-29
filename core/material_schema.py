@@ -1,7 +1,14 @@
 from typing import Literal
 from datetime import timedelta
 import re
-from pydantic import BaseModel, Field, NonNegativeInt, PositiveInt, computed_field
+from pydantic import (
+    BaseModel,
+    Field,
+    NonNegativeInt,
+    PositiveInt,
+    computed_field,
+    field_validator,
+)
 
 from core.roadmap_schema import NonEmptyText, QueryLanguage
 
@@ -13,6 +20,8 @@ URL_PREFIXES: dict[MaterialKind, str] = {
     "video": "https://www.youtube.com/watch?v=",
     "playlist": "https://www.youtube.com/playlist?list=",
 }
+
+MAXIMUM_TAGS = 10
 
 
 class CacheKey(BaseModel, frozen=True):
@@ -26,6 +35,12 @@ class SearchResult(BaseModel, frozen=True):
     youtube_id: NonEmptyText
 
 
+class PlaylistVideo(BaseModel, frozen=True):
+    youtube_id: NonEmptyText
+    title: NonEmptyText
+    duration_seconds: NonNegativeInt
+
+
 class Material(SearchResult, frozen=True):
     title: NonEmptyText
     channel: NonEmptyText
@@ -35,6 +50,12 @@ class Material(SearchResult, frozen=True):
     language: str | None = None
     tags: list[str] = Field(default_factory=list)
     view_count: NonNegativeInt | None = None
+    videos: list[PlaylistVideo] = Field(default_factory=list)
+
+    @field_validator("tags")
+    @classmethod
+    def keep_first_tags(cls, tags: list[str]) -> list[str]:
+        return tags[:MAXIMUM_TAGS]
 
     @computed_field
     @property

@@ -2,20 +2,101 @@
   "rest-api-fundamentals": {
     "name": "Backend: REST API fundamentals",
     "skills": [
-      { "id": 101, "name": "HTTP methods and status codes" },
-      { "id": 102, "name": "REST resource design and URL naming" },
-      { "id": 103, "name": "request validation and error handling" },
-      { "id": 104, "name": "connecting an API to a relational database" },
-      { "id": 105, "name": "authentication with JSON Web Tokens" },
-      { "id": 106, "name": "pagination, filtering and sorting" },
-      { "id": 107, "name": "testing API endpoints" }
+      {
+        "id": 101,
+        "name": "HTTP methods and status codes",
+        "subtopics": [
+          "HTTP methods",
+          "status code categories",
+          "PUT vs PATCH",
+          "error status codes"
+        ]
+      },
+      {
+        "id": 102,
+        "name": "REST resource design and URL naming",
+        "subtopics": [
+          "resources and endpoints",
+          "URL naming conventions",
+          "nested resources",
+          "API versioning"
+        ]
+      },
+      {
+        "id": 103,
+        "name": "request validation and error handling",
+        "subtopics": [
+          "input validation",
+          "validation schemas",
+          "error response format",
+          "centralized error handling"
+        ]
+      },
+      {
+        "id": 104,
+        "name": "connecting an API to a relational database",
+        "subtopics": [
+          "database connection",
+          "CRUD queries",
+          "ORM basics",
+          "SQL injection prevention"
+        ]
+      },
+      {
+        "id": 105,
+        "name": "authentication with JSON Web Tokens",
+        "subtopics": [
+          "JWT structure",
+          "signing and verification",
+          "login flow",
+          "protected routes",
+          "token expiry and refresh"
+        ]
+      },
+      {
+        "id": 106,
+        "name": "pagination, filtering and sorting",
+        "subtopics": [
+          "offset pagination",
+          "cursor pagination",
+          "filtering with query parameters",
+          "sorting"
+        ]
+      },
+      {
+        "id": 107,
+        "name": "testing API endpoints",
+        "subtopics": [
+          "manual testing with an API client",
+          "integration tests",
+          "test database setup",
+          "testing error cases"
+        ]
+      }
     ]
   },
   "http-basics": {
     "name": "HTTP basics",
     "skills": [
-      { "id": 1, "name": "request methods" },
-      { "id": 2, "name": "status codes" }
+      {
+        "id": 1,
+        "name": "request methods",
+        "subtopics": [
+          "GET and POST",
+          "PUT, PATCH and DELETE",
+          "safe and idempotent methods"
+        ]
+      },
+      {
+        "id": 2,
+        "name": "status codes",
+        "subtopics": [
+          "success codes",
+          "redirection codes",
+          "client error codes",
+          "server error codes"
+        ]
+      }
     ]
   }
 }

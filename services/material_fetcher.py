@@ -13,11 +13,12 @@ from core.material_schema import (
     SearchResult,
     SkillMaterials,
     VideoDetails,
+    PlaylistVideo,
 )
 from core.roadmap_schema import QueryLanguage, QueryPlan, SearchQuery, SkillQueries
 
 MINIMUM_VIDEO_DURATION = timedelta(minutes=3)  # 3 minutes to avoid shorts
-MAXIMUM_DESCRIPTION_LENGTH = 300
+MAXIMUM_DESCRIPTION_LENGTH = 1000
 MAXIMUM_PLAYLIST_TAGS = 10
 USABLE_LANGUAGES = ("ar", "en", None)
 UNUSABLE_PLAYLIST_SHARE = 0.2
@@ -207,7 +208,20 @@ def _to_playlist_material(
         language=_most_common_language(videos),
         tags=_most_common_tags(videos),
         view_count=_average_view_count(videos),
+        videos=_to_playlist_videos(videos),
     )
+
+
+def _to_playlist_videos(videos: list[VideoDetails]) -> list[PlaylistVideo]:
+    return [
+        PlaylistVideo(
+            youtube_id=video.youtube_id,
+            title=video.title,
+            duration_seconds=int(video.duration.total_seconds()),
+        )
+        for video in videos
+        if video.language in USABLE_LANGUAGES
+    ]
 
 
 def _most_common_language(videos: list[VideoDetails]) -> str | None:
