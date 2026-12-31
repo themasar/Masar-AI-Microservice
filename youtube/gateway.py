@@ -114,6 +114,24 @@ class YouTubeGateway:
         except (GoogleApiError, HttpLib2Error, OSError) as request_error:
             raise _to_gateway_error(request_error) from request_error
 
+    async def fetch_subscriber_counts(self, channel_ids: list[str]) -> dict[str, int]:
+        subscriber_counts = {}
+        for id_batch in batched(channel_ids, MAXIMUM_ITEMS_PER_PAGE):
+            request = self._client.channels().list(
+                part="statistics",
+                id=",".join(id_batch),
+                maxResults=MAXIMUM_ITEMS_PER_PAGE,
+            )
+            response = await self._execute(request)
+            subscriber_counts.update(
+                {
+                    item["id"]: int(item["statistics"]["subscriberCount"])
+                    for item in response.get("items", [])
+                    if not item["statistics"].get("hiddenSubscriberCount")
+                }
+            )
+        return subscriber_counts
+
 
 def _to_gateway_error(request_error: Exception) -> YouTubeGatewayError:
     message = API_KEY_PARAMETER.sub(r"\1REDACTED", str(request_error))
@@ -150,6 +168,9 @@ def _to_video_details(item: dict) -> VideoDetails:
         language=_to_base_language(snippet.get("defaultAudioLanguage")),
         tags=snippet.get("tags", []),
         view_count=item["statistics"].get("viewCount"),
+        channel_id=snippet.get("channelId"),
+        published_at=snippet.get("publishedAt"),
+        like_count=item["statistics"].get("likeCount"),
     )
 
 

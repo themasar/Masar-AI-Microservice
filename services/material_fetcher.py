@@ -3,7 +3,9 @@ import logging
 from collections import Counter
 from datetime import timedelta
 from typing import Protocol
+from datetime import UTC, datetime, timedelta
 
+from services.popularity import score_popularity
 from cache.search_cache import SearchCache
 from core.material_schema import (
     CacheKey,
@@ -40,6 +42,10 @@ class MaterialSource(Protocol):
     async def fetch_playlists(
         self, playlist_ids: list[str]
     ) -> list[PlaylistDetails]: ...
+
+    async def fetch_subscriber_counts(
+        self, channel_ids: list[str]
+    ) -> dict[str, int]: ...
 
 
 async def fetch_materials(
@@ -164,7 +170,49 @@ async def _build_candidates(
         key = SearchResult(kind="playlist", youtube_id=playlist.youtube_id)
         candidates[key] = _to_playlist_material(playlist, available_videos)
 
-    return [candidates[result] for result in results if result in candidates]
+    found_results = [result for result in results if result in candidates]
+    return await _add_popularity_scores(
+        found_results,
+        [candidates[result] for result in found_results],
+        videos,
+        playlists,
+        source,
+    )
+
+
+async def _add_popularity_scores(
+    results: list[SearchResult],
+    materials: list[Material],
+    videos: dict[str, VideoDetails],
+    playlists: list[PlaylistDetails],
+    source: MaterialSource,
+) -> list[Material]:
+    playlist_video_ids = {
+        playlist.youtube_id: playlist.video_ids for playlist in playlists
+    }
+    video_groups = [
+        [
+            videos[video_id]
+            for video_id in playlist_video_ids.get(
+                result.youtube_id, [result.youtube_id]
+            )
+            if video_id in videos
+        ]
+        for result in results
+    ]
+    channel_ids = dict.fromkeys(
+        video.channel_id
+        for group in video_groups
+        for video in group
+        if video.channel_id
+    )
+    subscriber_counts = await source.fetch_subscriber_counts(list(channel_ids))
+    scores = score_popularity(video_groups, subscriber_counts, datetime.now(UTC))
+
+    return [
+        material.model_copy(update={"popularity_score": score})
+        for material, score in zip(materials, scores)
+    ]
 
 
 def _is_usable_video(video: VideoDetails) -> bool:

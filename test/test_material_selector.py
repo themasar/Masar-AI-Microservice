@@ -82,7 +82,7 @@ def make_playlist_choice(
         description="Covers authentication.",
         covered_topics=covered_topics,
         videos_to_watch=videos,
-        note=None,
+        note="fits the learner",
     )
     return SkillChoice(
         skill_id="101",

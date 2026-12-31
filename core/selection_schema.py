@@ -6,7 +6,7 @@ from core.learner_schema import LearningStyleResult
 from core.material_schema import MaterialKind, SkillMaterials
 from core.roadmap_schema import NonEmptyText, QueryPlan
 
-SelectionRelation = Literal["complement", "backup"]
+SelectionRelation = Literal["complement", "backup", "optional"]
 
 MAXIMUM_MATERIALS_PER_SKILL = 2
 
@@ -39,7 +39,7 @@ class MaterialSummary(BaseModel):
     youtube_id: str
     description: str
     covered_topics: list[str]
-    note: str | None
+    note: str
 
 
 class MaterialChoice(MaterialSummary):

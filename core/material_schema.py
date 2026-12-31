@@ -1,4 +1,5 @@
 from typing import Literal
+from datetime import datetime, timedelta
 from datetime import timedelta
 import re
 from pydantic import (
@@ -50,6 +51,7 @@ class Material(SearchResult, frozen=True):
     language: str | None = None
     tags: list[str] = Field(default_factory=list)
     view_count: NonNegativeInt | None = None
+    popularity_score: float | None = None
     videos: list[PlaylistVideo] = Field(default_factory=list)
 
     @field_validator("tags")
@@ -87,6 +89,9 @@ class VideoDetails(BaseModel, frozen=True):
     language: str | None = None
     tags: list[str] = Field(default_factory=list)
     view_count: NonNegativeInt | None = None
+    channel_id: str | None = None
+    published_at: datetime | None = None
+    like_count: NonNegativeInt | None = None
 
 
 class PlaylistDetails(BaseModel, frozen=True):

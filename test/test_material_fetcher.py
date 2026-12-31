@@ -6,6 +6,7 @@ import pytest
 from core.material_schema import PlaylistDetails, SearchResult, VideoDetails
 from core.roadmap_schema import QueryPlan, SearchQuery, SkillQueries
 from services.material_fetcher import fetch_materials
+from services.material_fetcher import MAXIMUM_DESCRIPTION_LENGTH, fetch_materials
 
 lesson = SearchResult(kind="video", youtube_id="lesson")
 short_clip = SearchResult(kind="video", youtube_id="clip")
@@ -17,7 +18,7 @@ def make_video(youtube_id, minutes, language=None, view_count=None):
         youtube_id=youtube_id,
         title=youtube_id,
         channel="channel",
-        description="a" * 500,
+        description="a" * (MAXIMUM_DESCRIPTION_LENGTH + 200),
         duration=timedelta(minutes=minutes),
         language=language,
         view_count=view_count,
@@ -60,6 +61,9 @@ class FakeSource:
             )
             for playlist_id in playlist_ids
         ]
+
+    async def fetch_subscriber_counts(self, channel_ids):
+        return {}
 
 
 class MemoryCache:
@@ -104,7 +108,7 @@ def test_drops_short_videos_and_duplicates_but_keeps_playlists():
     )
 
     assert [item.youtube_id for item in candidates] == ["lesson", "course"]
-    assert len(candidates[0].description) == 300
+    assert len(candidates[0].description) == MAXIMUM_DESCRIPTION_LENGTH
 
 
 def test_summarizes_a_playlist_from_its_available_videos():
