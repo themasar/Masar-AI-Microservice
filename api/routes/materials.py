@@ -90,7 +90,8 @@ async def select_personal_materials_endpoint(
 def _load_subtopics(request: PersonalMaterialsRequest) -> dict[str, list[str]]:
     try:
         subtopics_by_skill_id = get_subtopics_by_skill_id(request.stage_id)
-        require_subtopics(request.query_plan, subtopics_by_skill_id)
+        skill_ids = [item.skill_id for item in request.query_plan.items]
+        require_subtopics(skill_ids, subtopics_by_skill_id)
     except StageNotFoundError as stage_error:
         raise HTTPException(status_code=404, detail=str(stage_error)) from stage_error
     except MissingSubtopicsError as subtopics_error:

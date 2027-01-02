@@ -42,12 +42,10 @@ class MissingSubtopicsError(Exception):
 
 
 def require_subtopics(
-    query_plan: QueryPlan, subtopics_by_skill_id: dict[str, list[str]]
+    skill_ids: list[str], subtopics_by_skill_id: dict[str, list[str]]
 ) -> None:
     missing_ids = [
-        item.skill_id
-        for item in query_plan.items
-        if not subtopics_by_skill_id.get(item.skill_id)
+        skill_id for skill_id in skill_ids if not subtopics_by_skill_id.get(skill_id)
     ]
     if missing_ids:
         raise MissingSubtopicsError(f"No subtopics for skills: {missing_ids}")

@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from observability.logging_setup import configure_logging
-from api.routes import assessment, queries, questions, materials
+from api.routes import assessment, queries, questions, materials, stages
 
 
 FRONTEND_ORIGINS = [
@@ -38,6 +38,7 @@ app.include_router(questions.router)
 app.include_router(assessment.router)
 app.include_router(queries.router)
 app.include_router(materials.router)
+app.include_router(stages.router)
 
 
 @app.get("/")

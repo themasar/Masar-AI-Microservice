@@ -1,15 +1,15 @@
 {
   "rest-api-fundamentals": {
-    "name": "Backend: REST API fundamentals",
+    "name": "Backend: REST API fundamentals with ASP.NET Core",
     "skills": [
       {
         "id": 101,
         "name": "HTTP methods and status codes",
         "subtopics": [
-          "HTTP methods",
+          "HTTP methods in ASP.NET Core controllers",
           "status code categories",
           "PUT vs PATCH",
-          "error status codes"
+          "returning error status codes in ASP.NET Core"
         ]
       },
       {
@@ -18,28 +18,28 @@
         "subtopics": [
           "resources and endpoints",
           "URL naming conventions",
-          "nested resources",
-          "API versioning"
+          "nested routes with ASP.NET Core attribute routing",
+          "API versioning in ASP.NET Core"
         ]
       },
       {
         "id": 103,
         "name": "request validation and error handling",
         "subtopics": [
-          "input validation",
-          "validation schemas",
-          "error response format",
-          "centralized error handling"
+          "model validation in ASP.NET Core",
+          "FluentValidation validators",
+          "ProblemDetails error responses",
+          "global exception handling middleware"
         ]
       },
       {
         "id": 104,
         "name": "connecting an API to a relational database",
         "subtopics": [
-          "database connection",
-          "CRUD queries",
-          "ORM basics",
-          "SQL injection prevention"
+          "connecting ASP.NET Core to SQL Server",
+          "CRUD with Entity Framework Core",
+          "Entity Framework Core models and migrations",
+          "SQL injection prevention in Entity Framework Core"
         ]
       },
       {
@@ -47,43 +47,43 @@
         "name": "authentication with JSON Web Tokens",
         "subtopics": [
           "JWT structure",
-          "signing and verification",
-          "login flow",
-          "protected routes",
-          "token expiry and refresh"
+          "signing and validating JWT in ASP.NET Core",
+          "login endpoint in ASP.NET Core",
+          "protecting endpoints with the Authorize attribute",
+          "token expiry and refresh tokens"
         ]
       },
       {
         "id": 106,
         "name": "pagination, filtering and sorting",
         "subtopics": [
-          "offset pagination",
-          "cursor pagination",
-          "filtering with query parameters",
-          "sorting"
+          "offset pagination with Entity Framework Core",
+          "cursor pagination with Entity Framework Core",
+          "filtering with query parameters in ASP.NET Core",
+          "sorting with LINQ"
         ]
       },
       {
         "id": 107,
         "name": "testing API endpoints",
         "subtopics": [
-          "manual testing with an API client",
-          "integration tests",
-          "test database setup",
-          "testing error cases"
+          "manual testing with Postman",
+          "integration tests with xUnit and WebApplicationFactory",
+          "test database setup for Entity Framework Core",
+          "testing ASP.NET Core error cases"
         ]
       }
     ]
   },
   "http-basics": {
-    "name": "HTTP basics",
+    "name": "HTTP basics with ASP.NET Core",
     "skills": [
       {
         "id": 1,
         "name": "request methods",
         "subtopics": [
-          "GET and POST",
-          "PUT, PATCH and DELETE",
+          "GET and POST actions in ASP.NET Core",
+          "PUT, PATCH and DELETE actions in ASP.NET Core",
           "safe and idempotent methods"
         ]
       },

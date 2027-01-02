@@ -8,7 +8,11 @@ from core.roadmap_schema import QueryPlan
 from core.learner_schema import LearningStyleResult
 from llm.gateway import GatewayError, generate_structured_response
 from services.query_generator import IncompleteQueryPlanError, generate_queries
-from sources.stage_source import StageNotFoundError, get_stage
+from sources.stage_source import (
+    StageNotFoundError,
+    get_stage,
+    get_subtopics_by_skill_id,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +55,7 @@ async def generate_queries_endpoint(
             stage,
             request.preferences,
             generate_structured_response,
+            get_subtopics_by_skill_id(request.stage_id),
         )
     except (GatewayError, IncompleteQueryPlanError) as generation_error:
         logger.error("Query generation failed: %s", generation_error)

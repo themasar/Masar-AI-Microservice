@@ -10,6 +10,11 @@ Return exactly one item for every skill, copying its skill_id unchanged and its
 name into skill_name. Never add, merge, rename or skip a skill. Give each skill
 exactly 2 distinct queries.
 
+Each skill may list subtopics. Word its two queries so that together they are
+likely to find material covering as many subtopics as possible, without listing
+them all. When the subtopics or stage name mention a language or framework,
+name it in both queries.
+
 Choose the language from the profile's evidence about the learner's English:
 - Comfortable with English: both queries in English.
 - Partly comfortable: the first query in Arabic and the second in English.
