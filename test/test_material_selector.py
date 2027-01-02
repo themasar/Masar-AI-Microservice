@@ -83,6 +83,7 @@ def make_playlist_choice(
         covered_topics=covered_topics,
         videos_to_watch=videos,
         note="fits the learner",
+        arabic_message="هتتعلم أساسيات الـ authentication.",
     )
     return SkillChoice(
         skill_id="101",

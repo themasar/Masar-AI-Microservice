@@ -40,6 +40,7 @@ class MaterialSummary(BaseModel):
     description: str
     covered_topics: list[str]
     note: str
+    arabic_message: str
 
 
 class MaterialChoice(MaterialSummary):
