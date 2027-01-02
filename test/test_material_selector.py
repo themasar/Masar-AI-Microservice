@@ -144,3 +144,31 @@ def test_task_preferences_are_hidden_from_gemini():
 
     assert "content_length" in gemini.prompts[0]
     assert "project_scale" not in gemini.prompts[0]
+
+
+def test_repeated_video_is_dropped_and_length_is_reported():
+    single_video = Material(
+        kind="video",
+        youtube_id="video1",
+        title="Sessions",
+        channel="Channel",
+        duration_seconds=1200,
+        video_count=1,
+    )
+    choice = make_playlist_choice(["video1"], ["sessions"], ["OAuth"])
+    playlist_pick = choice.materials[0]
+    video_pick = playlist_pick.model_copy(
+        update={"youtube_id": "video1", "videos_to_watch": []}
+    )
+    gemini = FakeGemini(
+        choice.model_copy(
+            update={"materials": [video_pick, playlist_pick], "relation": "optional"}
+        )
+    )
+    skill = make_skill().model_copy(update={"candidates": [single_video, PLAYLIST]})
+
+    skill_materials = select([skill], gemini).items[0]
+
+    assert len(skill_materials.materials) == 1
+    assert skill_materials.relation is None
+    assert "Length: 20 minutes" in skill_materials.materials[0].note

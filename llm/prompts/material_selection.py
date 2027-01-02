@@ -67,12 +67,14 @@ For every chosen material:
 - covered_topics: the subtopics it covers, copied exactly. For a playlist,
   count only the videos in videos_to_watch.
 - note: always write one or two sentences in English on why it suits this
-  learner. If it does not match the preferred content_length, say so.
+  learner.
 - arabic_message: one or two friendly sentences in Egyptian Arabic, addressed to
   the learner, saying what they will learn from this material and why it suits
   them. Keep technical terms in English. Do not mention subtopics it does not
   cover or how it was chosen.
 
+Never mention video length, duration or short bites in note or arabic_message.
+Code adds that.
 missing_topics lists the subtopics that no chosen material covers, copied
 exactly. With no materials, list every subtopic. A topic is never both covered
 and missing.

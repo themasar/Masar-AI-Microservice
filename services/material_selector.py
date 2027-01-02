@@ -27,6 +27,11 @@ from llm.prompts.material_selection import (
 
 SKILLS_PER_CALL = 1
 MAXIMUM_SELECTION_ATTEMPTS = 2
+PREFERRED_LENGTHS = {
+    "short_bites": (0, 10, "up to 10 minutes"),
+    "medium": (15, 30, "15 to 30 minutes"),
+    "long_deep_dives": (40, None, "40 minutes or more"),
+}
 
 GenerateChoices = Callable[..., Awaitable[SelectionChoices]]
 
@@ -91,7 +96,14 @@ async def _select_group(
         choices, _ = await _request_choices(skills, user_prompt, generate)
 
     _require_every_skill(skills, choices)
-    return [_to_personal_skill(skill, choices[skill.skill_id]) for skill in skills]
+    return [
+        _to_personal_skill(
+            skill,
+            _remove_repeated_videos(choices[skill.skill_id]),
+            learner.preferences.content_length,
+        )
+        for skill in skills
+    ]
 
 
 async def _request_choices(
@@ -184,6 +196,48 @@ def _keep_known(topics: list[str], known_topics: list[str]) -> list[str]:
     return list(dict.fromkeys(topic for topic in topics if topic in known_topics))
 
 
+def _remove_repeated_videos(choice: SkillChoice) -> SkillChoice:
+    if len(choice.materials) != 2:
+        return choice
+
+    first, second = choice.materials
+    first_ids = {video.youtube_id for video in first.videos_to_watch} or {
+        first.youtube_id
+    }
+    new_videos = [
+        video for video in second.videos_to_watch if video.youtube_id not in first_ids
+    ]
+    is_repeated = (
+        not new_videos if second.videos_to_watch else second.youtube_id in first_ids
+    )
+
+    if is_repeated:
+        materials, relation = [first], None
+    elif len(new_videos) < len(second.videos_to_watch):
+        materials, relation = [first, _keep_videos(second, new_videos)], choice.relation
+    else:
+        return choice
+
+    lost_topics = _covered_topics(choice.materials) - _covered_topics(materials)
+    return choice.model_copy(
+        update={
+            "materials": materials,
+            "relation": relation,
+            "missing_topics": [*choice.missing_topics, *sorted(lost_topics)],
+        }
+    )
+
+
+def _keep_videos(material: MaterialChoice, videos: list[VideoChoice]) -> MaterialChoice:
+    video_topics = [topic for video in videos for topic in video.covered_topics]
+    return material.model_copy(
+        update={
+            "videos_to_watch": videos,
+            "covered_topics": _keep_known(material.covered_topics, video_topics),
+        }
+    )
+
+
 def _covered_topics(materials: list[MaterialChoice]) -> set[str]:
     return {topic for material in materials for topic in material.covered_topics}
 
@@ -228,14 +282,16 @@ def _require_every_skill(
 
 
 def _to_personal_skill(
-    skill: SkillToSelect, choice: SkillChoice
+    skill: SkillToSelect, choice: SkillChoice, content_length: str
 ) -> PersonalSkillMaterials:
     candidates = {candidate.youtube_id: candidate for candidate in skill.candidates}
     return PersonalSkillMaterials(
         skill_id=skill.skill_id,
         skill_name=skill.skill_name,
         materials=[
-            _to_selected_material(material, candidates[material.youtube_id])
+            _to_selected_material(
+                material, candidates[material.youtube_id], content_length
+            )
             for material in choice.materials
         ],
         relation=choice.relation,
@@ -244,19 +300,39 @@ def _to_personal_skill(
 
 
 def _to_selected_material(
-    material: MaterialChoice, candidate: Material
+    material: MaterialChoice, candidate: Material, content_length: str
 ) -> SelectedMaterial:
     playlist_videos = {video.youtube_id: video for video in candidate.videos}
+    videos_to_watch = [
+        _to_selected_video(video, playlist_videos[video.youtube_id])
+        for video in material.videos_to_watch
+    ]
+    durations = [video.duration_seconds for video in videos_to_watch] or [
+        candidate.duration_seconds
+    ]
+    length_remark = _describe_length(durations, content_length)
     return SelectedMaterial(
-        **material.model_dump(exclude={"videos_to_watch"}),
+        **material.model_dump(exclude={"videos_to_watch", "note"}),
+        note=" ".join(filter(None, [material.note, length_remark])),
         kind=candidate.kind,
         title=candidate.title,
         url=candidate.url,
-        videos_to_watch=[
-            _to_selected_video(video, playlist_videos[video.youtube_id])
-            for video in material.videos_to_watch
-        ],
+        videos_to_watch=videos_to_watch,
     )
+
+
+def _describe_length(durations: list[int], content_length: str) -> str:
+    minimum, maximum, preferred = PREFERRED_LENGTHS[content_length]
+    is_within_range = all(
+        duration >= minimum * 60 and (maximum is None or duration <= maximum * 60)
+        for duration in durations
+    )
+    if is_within_range:
+        return ""
+
+    shortest, longest = round(min(durations) / 60), round(max(durations) / 60)
+    span = str(shortest) if shortest == longest else f"{shortest} to {longest}"
+    return f"Length: {span} minutes, outside the preferred {preferred}."
 
 
 def _to_selected_video(choice: VideoChoice, video: PlaylistVideo) -> SelectedVideo:
